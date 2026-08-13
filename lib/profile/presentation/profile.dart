@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:training_tracker/components/app_bar_component.dart';
+import 'package:training_tracker/main.dart';
 import '../components/account_card.dart';
 import '../components/change_password_card.dart';
 import '../components/preferences_card.dart';
@@ -22,7 +23,7 @@ class _ProfileState extends State<Profile> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBarComponent(title: "Profile", subTitle: email,),
+      appBar: AppBarComponent(title: "Profile", subTitle: email),
       body: SingleChildScrollView(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
@@ -42,9 +43,17 @@ class _ProfileState extends State<Profile> {
                 weightUnit = newUnit;
               }),
               theme: theme,
-              onThemeChanged: (newTheme) => setState(() {
-                theme = newTheme;
-              }),
+              onThemeChanged: (newTheme) {
+                setState(() {
+                  theme = newTheme;
+                });
+
+                themeNotifier.value = switch (newTheme) {
+                  "Light" => ThemeMode.light,
+                  "Dark" => ThemeMode.dark,
+                  _ => ThemeMode.system,
+                };
+              },
             ),
             SizedBox(height: 10),
             ChangePasswordCard(

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:training_tracker/profile/presentation/profile.dart';
 import 'package:training_tracker/train/presentation/train_page.dart';
 
+final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(ThemeMode.dark);
+
 void main() => runApp(MyApp());
 
 class MyApp extends StatelessWidget {
@@ -9,10 +11,27 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Material App',
-      home: RootPage(),
-      debugShowCheckedModeBanner: false,
+    return ValueListenableBuilder(
+      valueListenable: themeNotifier,
+      builder: (context, currentMode, _) {
+        return MaterialApp(
+          title: 'Material App',
+          themeMode: currentMode,
+          theme: ThemeData(
+            brightness: Brightness.light,
+            colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+          ),
+          darkTheme: ThemeData(
+            brightness: Brightness.dark,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: Colors.blue,
+              brightness: Brightness.dark,
+            ),
+          ),
+          home: RootPage(),
+          debugShowCheckedModeBanner: false,
+        );
+      },
     );
   }
 }

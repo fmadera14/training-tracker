@@ -1,0 +1,96 @@
+import 'package:flutter/material.dart';
+
+class RoutineCard extends StatelessWidget {
+  const RoutineCard({super.key, required this.routineName, this.description});
+
+  final String routineName;
+  final String? description;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.only(bottom: 8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          /* abrir la rutina */
+        },
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Ícono principal en un círculo de color
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                child: Icon(
+                  Icons.checklist,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                ),
+              ),
+              SizedBox(width: 12),
+
+              // Nombre + subtítulo, ocupa el espacio disponible
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      routineName,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (description != null)
+                      Text(
+                        description!,
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                      ),
+                  ],
+                ),
+              ),
+
+              // Acciones secundarias agrupadas en un menú
+              PopupMenuButton<String>(
+                icon: Icon(Icons.more_vert),
+                onSelected: (action) {
+                  if (action == 'copy') {
+                    /* duplicar rutina */
+                  } else if (action == 'delete') {
+                    /* borrar rutina */
+                  }
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: 'copy',
+                    child: Row(
+                      children: [
+                        Icon(Icons.copy, size: 18),
+                        SizedBox(width: 8),
+                        Text('Duplicate'),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Row(
+                      children: [
+                        Icon(Icons.delete_outline, size: 18, color: Colors.red),
+                        SizedBox(width: 8),
+                        Text('Delete', style: TextStyle(color: Colors.red)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              Icon(Icons.chevron_right, color: Colors.grey),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
