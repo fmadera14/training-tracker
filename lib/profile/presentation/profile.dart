@@ -18,7 +18,8 @@ class _ProfileState extends State<Profile> {
   String displayName = "username";
   String weightUnit = "kg";
   String theme =
-      "${themeToString(themeNotifier.value)[0].toUpperCase()}${themeToString(themeNotifier.value).substring(1)}";
+      "${themeToString(themeNotifier.value)[0].toUpperCase()}"
+      "${themeToString(themeNotifier.value).substring(1)}";
   String password = "";
 
   @override

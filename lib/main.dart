@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:training_tracker/profile/presentation/profile.dart';
 import 'package:training_tracker/train/presentation/train_page.dart';
+import 'package:training_tracker/history/presentation/history_page.dart';
 
 final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(ThemeMode.dark);
 
@@ -94,8 +95,8 @@ class _RootPageState extends State<RootPage> {
   // Acá van las páginas que se muestran según la pestaña
   static const List<Widget> _pages = [
     TrainPage(),
+    HistoryPage(),
     Profile(),
-    // SettingsPage(),
   ];
 
   void _onItemTapped(int index) {
