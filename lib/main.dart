@@ -1,10 +1,55 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:training_tracker/profile/presentation/profile.dart';
 import 'package:training_tracker/train/presentation/train_page.dart';
 
 final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(ThemeMode.dark);
 
-void main() => runApp(MyApp());
+const String _themePrefKey = 'theme_mode';
+
+// Convierte ThemeMode <-> String para poder guardarlo
+ThemeMode _themeFromString(String? value) {
+  switch (value) {
+    case 'light':
+      return ThemeMode.light;
+    case 'dark':
+      return ThemeMode.dark;
+    default:
+      return ThemeMode.system;
+  }
+}
+
+String themeToString(ThemeMode mode) {
+  switch (mode) {
+    case ThemeMode.light:
+      return 'light';
+    case ThemeMode.dark:
+      return 'dark';
+    case ThemeMode.system:
+      return 'system';
+  }
+}
+
+// Llamar esto al cambiar el tema desde cualquier parte de la app
+Future<void> setThemeMode(ThemeMode mode) async {
+  themeNotifier.value = mode;
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(_themePrefKey, themeToString(mode));
+}
+
+// Llamar esto una sola vez, al iniciar la app
+Future<void> loadSavedThemeMode() async {
+  final prefs = await SharedPreferences.getInstance();
+  final saved = prefs.getString(_themePrefKey);
+  themeNotifier.value = _themeFromString(saved);
+}
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized(); // necesario antes de usar plugins
+  await loadSavedThemeMode(); // lee el tema guardado ANTES de dibujar la app
+  runApp(MyApp());
+}
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});

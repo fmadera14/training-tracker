@@ -17,7 +17,8 @@ class _ProfileState extends State<Profile> {
   final String email = "usuario@mail.com";
   String displayName = "username";
   String weightUnit = "kg";
-  String theme = "Dark";
+  String theme =
+      "${themeToString(themeNotifier.value)[0].toUpperCase()}${themeToString(themeNotifier.value).substring(1)}";
   String password = "";
 
   @override
@@ -44,15 +45,15 @@ class _ProfileState extends State<Profile> {
               }),
               theme: theme,
               onThemeChanged: (newTheme) {
-                setState(() {
-                  theme = newTheme;
-                });
+                setState(() => theme = newTheme);
 
-                themeNotifier.value = switch (newTheme) {
+                final mode = switch (newTheme) {
                   "Light" => ThemeMode.light,
                   "Dark" => ThemeMode.dark,
                   _ => ThemeMode.system,
                 };
+
+                setThemeMode(mode);
               },
             ),
             SizedBox(height: 10),
