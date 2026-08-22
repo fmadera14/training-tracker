@@ -5,6 +5,9 @@ import 'package:training_tracker/profile/presentation/profile.dart';
 import 'package:training_tracker/train/presentation/train_page.dart';
 import 'package:training_tracker/history/presentation/history_page.dart';
 
+import 'auth/data/auth_service.dart';
+import 'auth/presentation/login_page.dart';
+
 final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(ThemeMode.dark);
 
 const String _themePrefKey = 'theme_mode';
@@ -74,9 +77,55 @@ class MyApp extends StatelessWidget {
               brightness: Brightness.dark,
             ),
           ),
-          home: RootPage(),
+          home: AuthGate(),
           debugShowCheckedModeBanner: false,
         );
+      },
+    );
+  }
+}
+
+class AuthGate extends StatefulWidget {
+  const AuthGate({super.key});
+
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  final _authService = AuthService();
+  bool _loading = true;
+  bool _loggedIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkSession();
+  }
+
+  Future<void> _checkSession() async {
+    final loggedIn = await _authService.isLoggedIn();
+    setState(() {
+      _loggedIn = loggedIn;
+      _loading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_loggedIn) {
+      return const RootPage();
+    }
+
+    return LoginPage(
+      onLoginSuccess: () {
+        setState(() => _loggedIn = true);
       },
     );
   }
