@@ -104,7 +104,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return "Ingresá tu correo";
+                        return "Ingresa tu correo";
                       }
                       if (!value.contains('@')) {
                         return "Correo inválido";
