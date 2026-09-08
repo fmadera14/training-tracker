@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:training_tracker/train/data/routine_exercise_service.dart';
 import '../data/exercise_service.dart';
 import '../domain/exercise.dart';
 import '../domain/routine_day.dart';
@@ -277,6 +278,33 @@ class _ExerciseTileState extends State<_ExerciseTile> {
   late final TextEditingController _targetRepsController;
   late final TextEditingController _targetWeightController;
 
+  final _routineExerciseService = RoutineExerciseService();
+  bool _deleting = false;
+
+  Future<void> _removeExercise() async {
+    if (widget.routineExercise.id != null) {
+      await _routineExerciseService.remove(widget.routineExercise.id!);
+    }
+  }
+
+  Future<void> _handleDelete() async {
+    setState(() => _deleting = true);
+
+    try {
+      await _removeExercise();
+      widget.onDelete();
+      // Nota: no hace falta setState(() => _deleting = false) acá si
+      // onDelete() saca este widget del árbol (lo normal en este flujo).
+    } catch (e) {
+      if (mounted) {
+        setState(() => _deleting = false);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Couldn't delete exercise: $e")));
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -317,8 +345,8 @@ class _ExerciseTileState extends State<_ExerciseTile> {
                 child: IconButton(
                   padding: EdgeInsets.zero,
                   iconSize: 18,
-                  icon: Icon(Icons.keyboard_arrow_up),
-                  onPressed: widget.onMoveUp,
+                  icon: const Icon(Icons.keyboard_arrow_up),
+                  onPressed: _deleting ? null : widget.onMoveUp,
                 ),
               ),
               SizedBox(
@@ -327,77 +355,94 @@ class _ExerciseTileState extends State<_ExerciseTile> {
                 child: IconButton(
                   padding: EdgeInsets.zero,
                   iconSize: 18,
-                  icon: Icon(Icons.keyboard_arrow_down),
-                  onPressed: widget.onMoveDown,
+                  icon: const Icon(Icons.keyboard_arrow_down),
+                  onPressed: _deleting ? null : widget.onMoveDown,
                 ),
               ),
             ],
           ),
-          SizedBox(width: 4),
+          const SizedBox(width: 4),
 
           // Nombre + campos editables del ejercicio
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(e.name, style: TextStyle(fontWeight: FontWeight.w500)),
-                Text(
-                  e.muscleGroup,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                ),
-                SizedBox(height: 6),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _NumberField(
-                        label: "Sets",
-                        controller: _targetSetsController,
-                        onChanged: (value) {
-                          widget.routineExercise.targetSets =
-                              int.tryParse(value) ??
-                              widget.routineExercise.targetSets;
-                          widget.onChanged();
-                        },
+            child: Opacity(
+              opacity: _deleting ? 0.5 : 1,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    e.name,
+                    style: const TextStyle(fontWeight: FontWeight.w500),
+                  ),
+                  Text(
+                    e.muscleGroup,
+                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: _NumberField(
+                          label: "Sets",
+                          controller: _targetSetsController,
+                          onChanged: (value) {
+                            widget.routineExercise.targetSets =
+                                int.tryParse(value) ??
+                                widget.routineExercise.targetSets;
+                            widget.onChanged();
+                          },
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 6),
-                    Expanded(
-                      child: _NumberField(
-                        label: "Reps",
-                        controller: _targetRepsController,
-                        onChanged: (value) {
-                          widget.routineExercise.targetReps =
-                              int.tryParse(value) ??
-                              widget.routineExercise.targetReps;
-                          widget.onChanged();
-                        },
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: _NumberField(
+                          label: "Reps",
+                          controller: _targetRepsController,
+                          onChanged: (value) {
+                            widget.routineExercise.targetReps =
+                                int.tryParse(value) ??
+                                widget.routineExercise.targetReps;
+                            widget.onChanged();
+                          },
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 6),
-                    Expanded(
-                      child: _NumberField(
-                        label: "Weight",
-                        controller: _targetWeightController,
-                        allowDecimal: true,
-                        onChanged: (value) {
-                          widget.routineExercise.targetWeight =
-                              double.tryParse(value) ??
-                              widget.routineExercise.targetWeight;
-                          widget.onChanged();
-                        },
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: _NumberField(
+                          label: "Weight",
+                          controller: _targetWeightController,
+                          allowDecimal: true,
+                          onChanged: (value) {
+                            widget.routineExercise.targetWeight =
+                                double.tryParse(value) ??
+                                widget.routineExercise.targetWeight;
+                            widget.onChanged();
+                          },
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
 
-          IconButton(
-            icon: const Icon(Icons.close, size: 18),
-            onPressed: widget.onDelete,
+          // Botón de eliminar, con loader mientras se procesa
+          SizedBox(
+            width: 32,
+            height: 32,
+            child: _deleting
+                ? const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : IconButton(
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(Icons.close, size: 18),
+                    onPressed: _handleDelete,
+                  ),
           ),
         ],
       ),

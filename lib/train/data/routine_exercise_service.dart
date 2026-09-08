@@ -144,4 +144,31 @@ class RoutineExerciseService {
       );
     }
   }
+
+  Future<void> remove(String id) async {
+    final token = await _authService.getToken();
+    final uri = Uri.parse('$baseUrl/routine-exercise/$id');
+
+    late final http.Response response;
+    try {
+      response = await http.delete(
+        uri,
+        headers: {
+          'Content-Type': 'application/json',
+          if (token != null) 'Authorization': 'Bearer $token',
+        },
+      );
+    } catch (_) {
+      throw RoutineExerciseServiceException(
+        'No se pudo conectar con el servidor',
+      );
+    }
+
+    if (response.statusCode == 200 || response.statusCode == 204) {
+    } else {
+      throw RoutineExerciseServiceException(
+        'Error al eliminar el ejercicio (${response.statusCode})',
+      );
+    }
+  }
 }

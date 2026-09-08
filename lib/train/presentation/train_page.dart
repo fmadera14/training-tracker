@@ -4,7 +4,7 @@ import '../components/quick_workout_card.dart';
 import '../components/routine_card.dart';
 import '../data/routine_service.dart';
 import '../domain/routine.dart';
-import 'create_routine_dialog.dart';
+import '../components/create_routine_dialog.dart';
 
 class TrainPage extends StatefulWidget {
   const TrainPage({super.key});

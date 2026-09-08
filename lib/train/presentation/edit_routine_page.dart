@@ -4,7 +4,7 @@ import '../data/routine_exercise_service.dart';
 import '../data/routine_service.dart';
 import '../domain/routine.dart';
 import '../domain/routine_day.dart';
-import 'day_section.dart';
+import '../components/day_section.dart';
 
 class EditRoutinePage extends StatefulWidget {
   const EditRoutinePage({super.key, required this.routine});
@@ -68,6 +68,7 @@ class _EditRoutinePageState extends State<EditRoutinePage> {
       _reassignDayOrder();
       _saving = false;
     });
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   void _moveDayUp(int index) {
@@ -253,7 +254,9 @@ class _EditRoutinePageState extends State<EditRoutinePage> {
                     DaySection(
                       key: ValueKey(_days[i]),
                       day: _days[i],
-                      onChanged: () {},
+                      onChanged: () {
+
+                      },
                       onRemove: () => _removeDay(i, _days[i].id),
                       onMoveUp: i == 0 ? null : () => _moveDayUp(i),
                       onMoveDown: i == _days.length - 1
