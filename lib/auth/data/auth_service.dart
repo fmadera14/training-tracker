@@ -2,15 +2,14 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../main.dart';
+
 class AuthException implements Exception {
   AuthException(this.message);
   final String message;
 }
 
 class AuthService {
-  static const String baseUrl =
-      'https://training-tracker-api-lugw.onrender.com';
-
   static const String _tokenKey = 'cambia-esto-por-una-clave-secreta-larga';
 
   /// Hace login contra el backend y guarda el token si es exitoso.

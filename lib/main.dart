@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:training_tracker/profile/presentation/profile.dart';
@@ -49,9 +50,17 @@ Future<void> loadSavedThemeMode() async {
   themeNotifier.value = _themeFromString(saved);
 }
 
+var baseUrl = "" as String?;
+
+Future<void> loadEnvVariables() async {
+  await dotenv.load(fileName: "lib/.env");
+  baseUrl = dotenv.env["API_BASE_URL"];
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized(); // necesario antes de usar plugins
   await loadSavedThemeMode(); // lee el tema guardado ANTES de dibujar la app
+
   runApp(MyApp());
 }
 
